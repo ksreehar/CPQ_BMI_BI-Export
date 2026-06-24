@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "CPQ BI Complete CSV Exporter",
+  "version": "1.0.1",
+  "description": "Exports Oracle Analytics / BI CPQ dashboard report data to one CSV file.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://fleetmanager.oraclecloud.com/*"],
+  "action": {
+    "default_title": "Export CPQ BI CSV",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://fleetmanager.oraclecloud.com/analytics/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

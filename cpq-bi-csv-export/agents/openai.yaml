@@ -1,0 +1,4 @@
+interface:
+  display_name: "CPQ BI CSV Export"
+  short_description: "Clean CPQ BI CSV exports for APEX loading."
+  default_prompt: "Clean this CPQ BI CSV export by removing duplicate CR IDs and formatting the configured date/time columns."

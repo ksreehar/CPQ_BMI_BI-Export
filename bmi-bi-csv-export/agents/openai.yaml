@@ -1,0 +1,4 @@
+interface:
+  display_name: "BMI BI CSV Export"
+  short_description: "Export and clean BMI BI CSV data for APEX loading."
+  default_prompt: "Use the BMI BI CSV export workflow to export dashboard data, remove duplicate CR IDs, and format the configured date/time columns."
