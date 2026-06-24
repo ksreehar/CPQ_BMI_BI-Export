@@ -174,6 +174,10 @@
 
   function findNextButton() {
     const isVisibleClickable = (node) => {
+      const src = node.getAttribute?.("src") || "";
+      if (/_dis\./i.test(src) || /\bTapeDeckImage\b/.test(node.className || "") && !/\bTapeDeckImageEna\b/.test(node.className || "")) {
+        return false;
+      }
       const disabled =
         node.disabled ||
         node.getAttribute("aria-disabled") === "true" ||
@@ -225,6 +229,10 @@
 
   function findPreviousButton() {
     const isVisibleClickable = (node) => {
+      const src = node.getAttribute?.("src") || "";
+      if (/_dis\./i.test(src) || /\bTapeDeckImage\b/.test(node.className || "") && !/\bTapeDeckImageEna\b/.test(node.className || "")) {
+        return false;
+      }
       const disabled =
         node.disabled ||
         node.getAttribute("aria-disabled") === "true" ||
