@@ -173,22 +173,52 @@
   }
 
   function findNextButton() {
+    const isVisibleClickable = (node) => {
+      const disabled =
+        node.disabled ||
+        node.getAttribute("aria-disabled") === "true" ||
+        /\b(disabled|inactive)\b/i.test(node.className || "") ||
+        /\b(disabled|inactive)\b/i.test(node.closest("[class]")?.className || "");
+      const hidden = node.offsetParent === null;
+      return !disabled && !hidden;
+    };
+
     const selectors = [
       'a[title*="Next" i]',
       'button[title*="Next" i]',
       '[aria-label*="Next" i]',
-      'img[alt*="Next" i]'
+      'img[alt*="Next" i]',
+      'img[src*="next" i]',
+      'img[src*="right" i]',
+      '[id*="next" i]',
+      '[class*="next" i]',
+      '[class*="right" i]'
     ];
-    const candidate = selectors
+
+    const labeledCandidate = selectors
       .flatMap((selector) => [...document.querySelectorAll(selector)])
       .map((node) => node.closest("a,button") || node)
-      .find((node) => {
-        const disabled = node.disabled || node.getAttribute("aria-disabled") === "true";
-        const hidden = node.offsetParent === null;
-        return !disabled && !hidden;
-      });
+      .find(isVisibleClickable);
 
-    return candidate || null;
+    if (labeledCandidate) return labeledCandidate;
+
+    const arrowPattern = /^(>|›|»|▶|►|→)$/;
+    return [...document.querySelectorAll("a,button")]
+      .find((node) => {
+        if (!isVisibleClickable(node)) return false;
+        const text = textOf(node).replace(/\s+/g, "");
+        if (arrowPattern.test(text)) return true;
+
+        const image = node.querySelector("img");
+        const imageText = [
+          image?.getAttribute("alt"),
+          image?.getAttribute("title"),
+          image?.getAttribute("src"),
+          image?.className,
+          image?.id
+        ].filter(Boolean).join(" ");
+        return /\b(next|right|forward)\b/i.test(imageText);
+      }) || null;
   }
 
   async function collectRows({ followPagination }) {
@@ -196,9 +226,11 @@
     const rows = [];
     const seen = new Set();
     const maxPages = followPagination ? 250 : 1;
+    let noNewPageCount = 0;
 
     for (let page = 0; page < maxPages; page += 1) {
       await sleep(page === 0 ? 250 : 1200);
+      const rowCountBeforePage = rows.length;
       const tables = chooseReportTables();
 
       for (const table of tables) {
@@ -217,6 +249,11 @@
             rows.push(normalized);
           }
         }
+      }
+
+      if (page > 0) {
+        noNewPageCount = rows.length === rowCountBeforePage ? noNewPageCount + 1 : 0;
+        if (noNewPageCount >= 2) break;
       }
 
       const nextButton = findNextButton();

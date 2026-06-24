@@ -51,7 +51,7 @@ The bundled Chrome extension:
 3. Finds report headers matching CAB/Fleet Manager columns such as `CR ID`, `CR Type`, `CR Status`, `Release`, `CR Details`, `Approved On`, `Start Time`, and `End Time`.
 4. Filters repeated headers, footer rows, navigation rows, and rows such as Previous, Next, Export, Download, Return, and Done.
 5. Keeps data rows whose first cell is a numeric `CR ID`.
-6. Optionally follows visible Next-page controls and combines rows across pages.
+6. Optionally follows visible Next-page or arrow-style controls and combines rows across pages.
 7. Downloads one raw CSV named like `bmi-bi-dashboard-YYYY-MM-DDTHH-MM-SS.csv` when using this skill's bundled BMI extension copy.
 
 ## Cleanup Workflow

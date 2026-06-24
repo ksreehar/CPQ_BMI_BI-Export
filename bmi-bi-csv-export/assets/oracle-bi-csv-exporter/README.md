@@ -28,5 +28,5 @@ The downloaded file name will look like `bmi-bi-dashboard-2026-06-23T10-30-00.cs
 
 - The extension cannot bypass Oracle login, BI permissions, dashboard prompts, row limits, or hidden server-side data. It exports the report data available to your browser session.
 - For the most complete export, set the dashboard prompt/filter values first and expand table views before clicking export.
-- If Oracle BI renders only one page at a time, the extension will try to click visible **Next** controls and combine all pages into one CSV.
+- If Oracle BI renders only one page at a time, the extension will try to click visible **Next** or arrow-style controls and combine all pages into one CSV.
 - Header-label rows, report navigation rows, and footer rows are filtered out. Exported data rows must start with a numeric `CR ID`.
