@@ -10,10 +10,7 @@
     <main>
       <h1>CPQ BI CSV Export</h1>
       <p id="status">Open the CPQ CAB Dashboard, then export the rendered report data.</p>
-      <label class="option">
-        <input id="paginate" type="checkbox" checked>
-        <span>Follow visible next-page buttons</span>
-      </label>
+      <p class="note">Exports the current visible BI page only. Use the dashboard arrows to export additional pages.</p>
       <button id="exportBtn" type="button">Export complete CSV</button>
       <button id="previewBtn" type="button" class="secondary">Preview detected columns</button>
       <pre id="output" aria-live="polite"></pre>

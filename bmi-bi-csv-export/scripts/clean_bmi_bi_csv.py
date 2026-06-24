@@ -32,11 +32,21 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Remove duplicate CR IDs and normalize BMI BI CSV date/time columns."
     )
-    parser.add_argument("input_csv", type=Path, help="Raw BMI BI CSV export")
+    parser.add_argument("input_csv", nargs="*", type=Path, help="Raw BMI BI CSV export file(s)")
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        help="Folder containing one or more raw BMI BI page CSV exports.",
+    )
+    parser.add_argument(
+        "--pattern",
+        default="bmi-bi-dashboard*.csv",
+        help="Filename pattern used with --input-dir. Default: bmi-bi-dashboard*.csv",
+    )
     parser.add_argument(
         "--output",
         type=Path,
-        help="Cleaned CSV path. Defaults to <input-stem>-cleaned.csv next to input.",
+        help="Cleaned CSV path. Defaults to BMI_BI_CSV_export.csv next to the first input.",
     )
     return parser.parse_args()
 
@@ -56,11 +66,36 @@ def format_datetime(value: str) -> str:
     return value
 
 
-def clean_csv(input_path: Path, output_path: Path) -> dict[str, object]:
-    with input_path.open("r", encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fieldnames = reader.fieldnames or []
-        rows = list(reader)
+def input_paths_from_args(args: argparse.Namespace) -> list[Path]:
+    paths = [path.expanduser().resolve() for path in args.input_csv]
+    if args.input_dir:
+        input_dir = args.input_dir.expanduser().resolve()
+        paths.extend(sorted(input_dir.glob(args.pattern)))
+
+    unique_paths = []
+    seen = set()
+    for path in paths:
+        if path in seen:
+            continue
+        seen.add(path)
+        unique_paths.append(path)
+
+    if not unique_paths:
+        raise SystemExit("Provide at least one input CSV, or use --input-dir.")
+    return unique_paths
+
+
+def clean_csv(input_paths: list[Path], output_path: Path) -> dict[str, object]:
+    fieldnames: list[str] = []
+    rows: list[dict[str, str]] = []
+
+    for input_path in input_paths:
+        with input_path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            current_fieldnames = reader.fieldnames or []
+            if not fieldnames:
+                fieldnames = current_fieldnames
+            rows.extend(reader)
 
     if "CR ID" not in fieldnames:
         raise SystemExit("Input CSV does not contain required 'CR ID' column.")
@@ -91,6 +126,7 @@ def clean_csv(input_path: Path, output_path: Path) -> dict[str, object]:
     duplicate_counts = Counter(removed_cr_ids)
     return {
         "input_rows": len(rows),
+        "input_files": [str(path) for path in input_paths],
         "output_rows": len(cleaned_rows),
         "removed_rows": len(removed_cr_ids),
         "removed_cr_ids": dict(sorted(duplicate_counts.items())),
@@ -101,14 +137,14 @@ def clean_csv(input_path: Path, output_path: Path) -> dict[str, object]:
 
 def main() -> None:
     args = parse_args()
-    input_path = args.input_csv.expanduser().resolve()
+    input_paths = input_paths_from_args(args)
     output_path = (
         args.output.expanduser().resolve()
         if args.output
-        else input_path.with_name(f"{input_path.stem}-cleaned.csv")
+        else input_paths[0].with_name("BMI_BI_CSV_export.csv")
     )
 
-    stats = clean_csv(input_path, output_path)
+    stats = clean_csv(input_paths, output_path)
     for key, value in stats.items():
         print(f"{key}: {value}")
 

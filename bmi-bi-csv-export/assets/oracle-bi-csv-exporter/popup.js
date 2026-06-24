@@ -1,6 +1,5 @@
 const exportBtn = document.querySelector("#exportBtn");
 const previewBtn = document.querySelector("#previewBtn");
-const paginate = document.querySelector("#paginate");
 const statusEl = document.querySelector("#status");
 const outputEl = document.querySelector("#output");
 
@@ -29,7 +28,7 @@ async function run(action) {
     const response = await sendToActiveTab({
       type: "ORACLE_BI_EXPORT_CSV",
       action,
-      followPagination: paginate.checked
+      followPagination: false
     });
 
     if (!response?.ok) {
