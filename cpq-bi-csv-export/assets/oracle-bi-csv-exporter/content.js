@@ -223,12 +223,77 @@
       }) || null;
   }
 
+  function findPreviousButton() {
+    const isVisibleClickable = (node) => {
+      const disabled =
+        node.disabled ||
+        node.getAttribute("aria-disabled") === "true" ||
+        /\b(disabled|inactive)\b/i.test(node.className || "") ||
+        /\b(disabled|inactive)\b/i.test(node.closest("[class]")?.className || "");
+      const hidden = node.offsetParent === null;
+      return !disabled && !hidden;
+    };
+
+    const selectors = [
+      'a[title*="Previous" i]',
+      'button[title*="Previous" i]',
+      '[aria-label*="Previous" i]',
+      'img[alt*="Previous" i]',
+      'img[src*="previous" i]',
+      'img[src*="prev" i]',
+      'img[src*="up" i]',
+      '[id*="previous" i]',
+      '[id*="prev" i]',
+      '[class*="previous" i]',
+      '[class*="prev" i]',
+      '[class*="up" i]'
+    ];
+
+    const labeledCandidate = selectors
+      .flatMap((selector) => [...document.querySelectorAll(selector)])
+      .map((node) => node.closest("a,button") || node)
+      .find(isVisibleClickable);
+
+    if (labeledCandidate) return labeledCandidate;
+
+    const arrowPattern = /^(<|‹|«|◀|◄|←|⌃|⌃|∧|\^|↑|▲|▴|△)$/;
+    return [...document.querySelectorAll("a,button")]
+      .find((node) => {
+        if (!isVisibleClickable(node)) return false;
+        const text = textOf(node).replace(/\s+/g, "");
+        if (arrowPattern.test(text)) return true;
+
+        const image = node.querySelector("img");
+        const imageText = [
+          image?.getAttribute("alt"),
+          image?.getAttribute("title"),
+          image?.getAttribute("src"),
+          image?.className,
+          image?.id
+        ].filter(Boolean).join(" ");
+        return /\b(previous|prev|left|back|up)\b/i.test(imageText);
+      }) || null;
+  }
+
+  async function moveToFirstPage() {
+    for (let page = 0; page < 250; page += 1) {
+      const previousButton = findPreviousButton();
+      if (!previousButton) break;
+      previousButton.click();
+      await sleep(900);
+    }
+  }
+
   async function collectRows({ followPagination }) {
     const header = [];
     const rows = [];
     const seen = new Set();
     const maxPages = followPagination ? 250 : 1;
     let noNewPageCount = 0;
+
+    if (followPagination) {
+      await moveToFirstPage();
+    }
 
     for (let page = 0; page < maxPages; page += 1) {
       await sleep(page === 0 ? 250 : 1200);
