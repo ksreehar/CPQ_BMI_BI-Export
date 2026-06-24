@@ -190,9 +190,11 @@
       'img[alt*="Next" i]',
       'img[src*="next" i]',
       'img[src*="right" i]',
+      'img[src*="down" i]',
       '[id*="next" i]',
       '[class*="next" i]',
-      '[class*="right" i]'
+      '[class*="right" i]',
+      '[class*="down" i]'
     ];
 
     const labeledCandidate = selectors
@@ -202,7 +204,7 @@
 
     if (labeledCandidate) return labeledCandidate;
 
-    const arrowPattern = /^(>|›|»|▶|►|→)$/;
+    const arrowPattern = /^(>|›|»|▶|►|→|⌄|⌵|⌄|∨|v|V|↓|▼|▾|▽)$/;
     return [...document.querySelectorAll("a,button")]
       .find((node) => {
         if (!isVisibleClickable(node)) return false;
@@ -217,7 +219,7 @@
           image?.className,
           image?.id
         ].filter(Boolean).join(" ");
-        return /\b(next|right|forward)\b/i.test(imageText);
+        return /\b(next|right|forward|down)\b/i.test(imageText);
       }) || null;
   }
 
